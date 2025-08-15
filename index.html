@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Тренажер: Алгоритм k ближайших соседей</title>
+
+    <link href="style.css" rel="stylesheet" />
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Алгоритм k ближайших соседей</h1>
+            <p>Интерактивный тренажер по главе 12 книги "Грокаем алгоритмы"</p>
+        </div>
+        <div class="nav-buttons">
+            <button class="nav-btn learn active" onclick="showSection('learn')">📚 Обучение</button>
+            <button class="nav-btn practice" onclick="showSection('practice')">🎯 Практика</button>
+            <button class="nav-btn test" onclick="showSection('test')">📝 Тест</button>
+            <button class="nav-btn materials" onclick="showSection('materials')">📚 Дополнительные материалы</button>
+        </div>
+        <div class="content">
+            <!-- Раздел обучения -->
+            <div class="section active" id="learn">
+                <!-- Введение в k ближайших соседей -->
+                <div class="lesson-card">
+                    <h3>🎯 Что такое алгоритм k ближайших соседей?</h3>
+                    <p>Представьте, что вы переезжаете в новый город и ищете хороший ресторан. Что вы сделаете? Скорее
+                        всего, спросите у соседей! Именно так работает алгоритм k ближайших соседей.</p>
+                    <div class="key-concept">
+                        <h4>🔑 Ключевая идея:</h4>
+                        <p><strong>Похожие объекты находятся рядом друг с другом.</strong> Если мы знаем характеристики
+                            объекта и хотим его классифицировать, мы находим k самых похожих объектов и смотрим, к
+                            какому классу они относятся.</p>
+                    </div>
+                    <div class="formula">
+                        <h4>📏 Формула расстояния (теорема Пифагора):</h4>
+                        <p><strong>d = √[(x₁-x₂)² + (y₁-y₂)²]</strong></p>
+                        <p>Для многомерного пространства: <strong>d = √[(a₁-a₂)² + (b₁-b₂)² + (c₁-c₂)² + ...]</strong>
+                        </p>
+                    </div>
+                </div>
+                <!-- Пример с фруктами -->
+                <div class="lesson-card">
+                    <h3>🍊 Пример с апельсинами и грейпфрутами</h3>
+                    <div class="interactive-demo">
+                        <h4>Интерактивная демонстрация:</h4>
+                        <div class="fruit-grid-container">
+                            <div class="fruit-grid" id="fruitGrid"></div>
+                        </div>
+                        <button class="btn" onclick="classifyFruitGrid()">Классифицировать неизвестный фрукт</button>
+                        <div class="explanation" id="fruitResult" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Netflix рекомендательная система -->
+                <div class="lesson-card">
+                    <h3>🎬 Рекомендательная система Netflix</h3>
+                    <p>Представьте, что вы работаете на сайте Netflix и хотите построить систему рекомендаций
+                        фильмов.
+                        Эта задача очень похожа на задачу с фруктами!</p>
+                    <div class="interactive-demo">
+                        <h4>👥 Пользователи с похожими вкусами:</h4>
+                        <img alt="Построение рекомендательной системы Netflix" src="image_1.png"
+                            style="width:100%;max-width:600px;border:2px solid #ddd;border-radius:10px;margin:20px 0;" />
+                        <div class="distance-calculator">
+                            <h4>🧮 Вычисление расстояния между пользователями:</h4>
+                            <p>Пусть каждый пользователь оценивает жанры фильмов по шкале от 1 до 5:</p>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div>
+                                    <p><strong>Приянка (оценки жанров):</strong></p>
+                                    <div class="input-group">
+                                        <label>Комедия:</label>
+                                        <input id="priyanka_comedy" max="5" min="1" type="number" value="5" />
+                                        <label>Драма:</label>
+                                        <input id="priyanka_drama" max="5" min="1" type="number" value="4" />
+                                        <label>Боевик:</label>
+                                        <input id="priyanka_action" max="5" min="1" type="number" value="1" />
+                                        <label>Ужасы:</label>
+                                        <input id="priyanka_horror" max="5" min="1" type="number" value="3" />
+                                        <label>Мелодрама:</label>
+                                        <input id="priyanka_romance" max="5" min="1" type="number" value="3" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <p><strong>Джастин (оценки жанров):</strong></p>
+                                    <div class="input-group">
+                                        <label>Комедия:</label>
+                                        <input id="justin_comedy" max="5" min="1" type="number" value="4" />
+                                        <label>Драма:</label>
+                                        <input id="justin_drama" max="5" min="1" type="number" value="5" />
+                                        <label>Боевик:</label>
+                                        <input id="justin_action" max="5" min="1" type="number" value="1" />
+                                        <label>Ужасы:</label>
+                                        <input id="justin_horror" max="5" min="1" type="number" value="3" />
+                                        <label>Мелодрама:</label>
+                                        <input id="justin_romance" max="5" min="1" type="number" value="3" />
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn" onclick="calculateUserDistance()">📏 Вычислить расстояние</button>
+                            <div class="explanation" id="userDistanceResult" style="display: none;"></div>
+                        </div>
+                        <div class="key-concept">
+                            <h4>💡 Как это работает:</h4>
+                            <p>1. Мы представляем каждого пользователя как точку на графике</p>
+                            <p>2. Чем ближе точки друг к другу, тем более похожи вкусы пользователей</p>
+                            <p>3. Расстояние считаем как в геометрии: по теореме Пифагора!</p>
+                            <p>4. Если Джастину нравится фильм, то он, скорее всего, понравится и близким к нему
+                                пользователям</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Регрессия -->
+                <div class="lesson-card">
+                    <h3>📈 Регрессия: прогнозирование чисел</h3>
+                    <p>Алгоритм k ближайших соседей может не только классифицировать (определять категории), но и
+                        прогнозировать числовые
+                        значения. Это называется <strong>регрессией</strong>.</p>
+                    <div class="key-concept">
+                        <h4>🔄 Классификация vs Регрессия:</h4>
+                        <p><strong>Классификация</strong> = отвечает на вопрос "Что это?" (апельсин или грейпфрут)</p>
+                        <p><strong>Регрессия</strong> = отвечает на вопрос "Сколько?" (количество буханок хлеба)</p>
+                    </div>
+                    <div class="interactive-demo">
+                        <h4>🥖 Пример с пекарней:</h4>
+                        <p>Владелец пекарни хочет прогнозировать, сколько буханок хлеба продаст завтра, основываясь на:
+                        </p>
+                        <ul>
+                            <li><strong>Погода:</strong> 1-5 (1=ужасная, 5=отличная)</li>
+                            <li><strong>Праздник или выходной:</strong> 0/1 (0=нет, 1=да)</li>
+                            <li><strong>Спортивные игры:</strong> 0/1 (0=нет, 1=да)</li>
+                        </ul>
+                        <div class="distance-calculator">
+                            <p><strong>Исторические данные пекарни:</strong></p>
+                            <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                                <tr style="background: #f8f9fa;">
+                                    <th style="border: 1px solid #ddd; padding: 8px;">День</th>
+                                    <th style="border: 1px solid #ddd; padding: 8px;">Погода</th>
+                                    <th style="border: 1px solid #ddd; padding: 8px;">Праздник или Выходной</th>
+                                    <th style="border: 1px solid #ddd; padding: 8px;">Спорт</th>
+                                    <th style="border: 1px solid #ddd; padding: 8px;">Продажи</th>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">1 день</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">5</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">1</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">0</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">300</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">2 день</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">3</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">1</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">1</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">225</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">3 день</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">4</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">0</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">1</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">200</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">4 день</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">4</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">0</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">0</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">150</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">5 день</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">1</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">1</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">0</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">75</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">6 день</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">2</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">0</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">0</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">50</td>
+                                </tr>
+                            </table>
+                            <p><strong>Введите параметры сегодняшнего дня:</strong></p>
+                            <div class="input-group">
+                                <label>Погода (1-5):</label>
+                                <input id="weather" max="5" min="1" type="number" value="4" />
+                                <label>Праздник (0/1):</label>
+                                <input id="holiday" max="1" min="0" type="number" value="0" />
+                                <label>Спорт (0/1):</label>
+                                <input id="sports" max="1" min="0" type="number" value="1" />
+                            </div>
+                            <button class="btn" onclick="predictBread()">🔮 Спрогнозировать продажи</button>
+                            <div class="explanation" id="breadResult" style="display: none;"></div>
+                        </div>
+                        <div class="formula">
+                            <h4>🔢 Как работает регрессия k ближайших соседей:</h4>
+                            <p>1. Находим k ближайших дней по характеристикам</p>
+                            <p>2. Берем среднее арифметическое их продаж</p>
+                            <p><strong>Прогноз = (Продажи₁ + Продажи₂ + ... + Продажи_k) / k</strong></p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Машинное обучение -->
+                <div class="lesson-card">
+                    <h3>🤖 Применения машинного обучения</h3>
+                    <p>Алгоритм k ближайших соседей широко используется в различных областях машинного обучения:</p>
+                    <div class="ml-example">
+                        <h4>👁️ OCR (Оптическое распознавание текста)</h4>
+                        <p><strong>Задача:</strong> Распознать рукописную цифру на изображении</p>
+                        <img alt="Распознать рукописную цифру на изображении" src="image_2.png"
+                            style="width:100%;max-width:600px;border:2px solid #ddd;border-radius:10px;margin:20px 0;" />
+                        <p><strong>Как работает:</strong></p>
+                        <ol>
+                            Распознавание цифр происходит на основе их линий, точек и кривых
+                        </ol>
+                    </div>
+                    <div class="ml-example">
+                        <h4>📧 Построение спам-фильтра</h4>
+                        <p><strong>Задача:</strong> Определить, является ли письмо спамом</p>
+                        <p><strong>Извлечение признаков:</strong></p>
+                        <ul>
+                            <li>Количество слов "бесплатно", "скидка", "акция"</li>
+                            <li>Количество восклицательных знаков</li>
+                            <li>Процент заглавных букв</li>
+                            <li>Наличие подозрительных ссылок</li>
+                            <li>Длина темы письма</li>
+                        </ul>
+                        <p><strong>Как работает:</strong> алгоритм k ближайших соседей сравнивает новое письмо с k
+                            похожими из обучающей выборки
+                            и классифицирует его как спам или не спам.</p>
+                    </div>
+                    <div class="ml-example">
+                        <h4>📈 Прогнозы на биржевых торгах</h4>
+                        <p><strong>Задача:</strong> Предсказать цену акции завтра</p>
+                        <p><strong>Признаки для анализа:</strong></p>
+                        <ul>
+                            <li>Цены за последние N дней</li>
+                            <li>Объем торгов</li>
+                            <li>Индексы рынка</li>
+                            <li>Новостной фон (позитивный/негативный)</li>
+                            <li>Экономические показатели</li>
+                        </ul>
+                        <div class="explanation">
+                            <p><strong>⚠️ Важное замечание:</strong> Биржевые прогнозы крайне сложны и ненадежны из-за
+                                случайности рынка. Алгоритм k ближайших соседей может показать некоторые паттерны, но не
+                                гарантирует прибыль!
+                            </p>
+                        </div>
+                    </div>
+                    <div class="key-concept">
+                        <h4>🎯 Как тренировать модели машинного обучения:</h4>
+                        <ol>
+                            <li><strong>Сбор данных:</strong> Собираем большую выборку примеров с правильными ответами
+                            </li>
+                            <li><strong>Извлечение признаков:</strong> Преобразуем объекты в числовые векторы</li>
+                            <li><strong>Разделение данных:</strong> 90% — обучение, 10% — тестирование</li>
+                            <li><strong>Выбор k:</strong> Экспериментируем с разными значениями k</li>
+                            <li><strong>Тестирование:</strong> Проверяем точность на тестовых данных</li>
+                            <li><strong>Настройка:</strong> Улучшаем признаки и параметры</li>
+                        </ol>
+                    </div>
+                    <div class="formula">
+                        <h4>📊 Ключевые понятия:</h4>
+                        <p><strong>Классификация</strong> = распределение по категориям (спам/не спам)</p>
+                        <p><strong>Регрессия</strong> = прогнозирование числовых значений (цена акции)</p>
+                        <p><strong>Извлечение признаков</strong> = преобразование объектов в числовые векторы</p>
+                        <p><strong>k</strong> = количество ближайших соседей для анализа</p>
+                        <p><strong>Переобучение</strong> = слишком точное запоминание обучающих данных</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Раздел практики -->
+            <div class="section" id="practice">
+                <!-- Упражнение 12.1 -->
+                <div class="container">
+                    <div class="exercise">
+                        <h3>📊 Упражнение 12.1: Проблема различных шкал оценивания</h3>
+                        <p><strong>Задача:</strong> В примере с Netflix сходство между двумя пользователями оценивалось
+                            по формуле расстояния. Но не все пользователи оценивают фильмы одинаково. Допустим, есть два
+                            пользователя, Йоги и Пинки, вкусы которых совпадают. Но Йоги ставит 5 баллов любому фильму,
+                            который ему понравился, а Пинки более разборчива и ставит пятерки только самым лучшим
+                            фильмам. Вроде бы вкусы одинаковые, но по метрике расстояния они не являются соседями. Как
+                            учесть различия в стратегиях выставления оценок?</p>
+                        <div class="user-comparison">
+                            <div class="user-profile">
+                                <h4>👤 Йоги (Щедрый)</h4>
+                                <div>Комедии: <span id="yogi-comedy">5</span> ⭐</div>
+                                <div>Драмы: <span id="yogi-drama">4</span> ⭐</div>
+                                <div>Боевики: <span id="yogi-action">3</span> ⭐</div>
+                                <div style="margin-top: 10px; font-size: 12px;">Среднее: <span id="yogi-avg">4.0</span>
+                                </div>
+                            </div>
+                            <div style="font-size: 24px;">VS</div>
+                            <div class="user-profile">
+                                <h4>👤 Пинки (Строгая)</h4>
+                                <div>Комедии: <span id="pinki-comedy">3</span> ⭐</div>
+                                <div>Драмы: <span id="pinki-drama">2</span> ⭐</div>
+                                <div>Боевики: <span id="pinki-action">1</span> ⭐</div>
+                                <div style="margin-top: 10px; font-size: 12px;">Среднее: <span id="pinki-avg">2.0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="similarity-demo">
+                            <h4>🔍 Анализ схожести предпочтений:</h4>
+                            <p>Посмотрите внимательно на оценки! Оба пользователя предпочитают комедии драмам, а драмы
+                                боевикам. То есть их вкусы <strong>идентичны</strong>, но шкалы оценивания разные.</p>
+                            <ul>
+                                <li><strong>Йоги:</strong> Комедии (5) &gt; Драмы (4) &gt; Боевики (3)</li>
+                                <li><strong>Пинки:</strong> Комедии (3) &gt; Драмы (2) &gt; Боевики (1)</li>
+                            </ul>
+                        </div>
+                        <div class="math-formula">Формула расстояния Пифагора:<br />d = √[(x₂-x₁)² + (y₂-y₁)² +
+                            (z₂-z₁)²]
+                        </div>
+                        <div class="controls"><button onclick="calculateEuclideanDistance()">Вычислить
+                                расстояние</button></div>
+                        <div class="result" id="distance-result" style="display: none;"></div>
+                    </div>
+                </div>
+                <!-- Упражнение 12.2 -->
+                <div class="container">
+                    <div class="exercise">
+                        <h3>🎖️ Упражнение 12.2: Система авторитетов</h3>
+                        <p><strong>Задача:</strong> Предположим, Netflix определяет группу «авторитетов». Скажем,Квентин
+                            Тарантино и Уэс Андерсон относятся к числу авторитетов Netflix, поэтому их оценки оказывают
+                            более сильное влияние, чем оценки рядовых пользователей. Как изменить систему рекомендаций,
+                            чтобы она учитывала повышенную ценность оценок авторитетов?</p>
+                        <div class="controls">
+                            <label>Вес обычного пользователя: <input id="user-weight" max="10" min="1"
+                                    oninput="updateWeights()" type="range" value="1" /><span
+                                    id="user-weight-value">1</span></label><br />
+                            <label>Вес авторитета: <input id="authority-weight" max="10" min="1"
+                                    oninput="updateWeights()" type="range" value="5" /><span
+                                    id="authority-weight-value">5</span></label>
+                        </div>
+                        <div class="canvas-container"><canvas height="400" id="authority-canvas" width="600"></canvas>
+                            <p>Размер кружка = вес пользователя в алгоритме</p>
+                        </div>
+                        <div class="controls"><button onclick="simulateRecommendation()">Показать влияние
+                                авторитетов</button></div>
+                        <div class="result" id="authority-result" style="display: none;"></div>
+                        <div class="explanation">
+                            <p><strong>Формула:</strong> взвешенное_расстояние = обычное_расстояние / вес_пользователя
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Упражнение 12.3 -->
+                <div class="container">
+                    <div class="exercise">
+                        <h3>🔢 Упражнение 12.3: Выбор оптимального k для Netflix</h3>
+                        <p><strong>Задача:</strong> У сервиса Netflix миллионы пользователей. В приведенном ранее
+                            примере рекомендательная система строилась для пяти ближайших соседей. Пять — это слишком
+                            мало? Слишком много?</p>
+                        <div class="netflix-stats">
+                            <h4>📺 Статистика Netflix</h4>
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-number">230M+</div>
+                                    <div>Пользователей</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number">15,000+</div>
+                                    <div>Фильмов/сериалов</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number">190+</div>
+                                    <div>Стран</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number" id="current-k">5</div>
+                                    <div>Текущее k</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="controls"><label>Значение k: <input id="k-value" max="50" min="1"
+                                    oninput="updateK()" type="range" value="5" /><span id="k-display">5</span></label>
+                        </div>
+                        <div class="canvas-container"><canvas height="400" id="k-canvas" width="700"></canvas>
+                            <p>Кликните на график, чтобы добавить нового пользователя</p>
+                        </div>
+                        <div class="result" id="k-result" style="display: none;"></div>
+                        <div class="explanation">
+                            <h4>💡 Выбор оптимального k:</h4>
+                            <p><strong>Почему важно правильно выбрать k?</strong></p>
+                            <ul>
+                                <li><strong>k слишком мал (1-3):</strong> Алгоритм становится чувствительным к шуму в
+                                    данных. Один "странный" сосед может полностью изменить результат.</li>
+                                <li><strong>k слишком велик (>20):</strong> Рекомендации становятся слишком общими. Если
+                                    k=50, а у нас всего 20 пользователей, то учитываются все, и результат теряет смысл.
+                                </li>
+                                <li><strong>Оптимальное k (5-20):</strong> Находится баланс между точностью и
+                                    устойчивостью к шуму.</li>
+                                <li><strong>Для Netflix:</strong> k=5-15 оптимально, так как учитывается достаточно
+                                    соседей для надежности, но не слишком много для потери персонализации.</li>
+                            </ul>
+                            <p><strong>💡 Попробуйте:</strong> Измените значение k и кликните на график. При k=50 вы
+                                увидите, что рекомендации становятся равномерными для всех жанров!</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Упражнение 4: Классификация фруктов -->
+                <div class="container">
+                    <div class="exercise">
+                        <h3>🍊 Упражнение 4: Интерактивная классификация фруктов</h3>
+                        <p>Постройте систему классификации...</p>
+                        <div class="controls"><button onclick="setMode('orange')">🍊 Добавить апельсин</button><button
+                                onclick="setMode('grapefruit')">🥭 Добавить грейпфрут</button><button
+                                onclick="setMode('classify')">❓ Классифицировать</button><button
+                                onclick="clearFruits()">🧹 Очистить</button></div>
+                        <div class="canvas-container"><canvas height="400" id="fruit-canvas" width="600"></canvas>
+                            <p>Оси: X-size, Y-sweetness</p>
+                        </div>
+                        <div class="result" id="fruit-result" style="display:none;"></div>
+                    </div>
+                </div>
+                <!-- Упражнение 5: Построение рекомендательной системы -->
+                <div class="container">
+                    <div class="exercise">
+                        <h3>🎬 Упражнение 5: Построение рекомендательной системы</h3>
+                        <p>Создайте профили пользователей...</p>
+                        <div class="controls"><input id="user-name" placeholder="Имя пользователя" type="text" /><button
+                                onclick="addUser()">Добавить пользователя</button><button
+                                onclick="getRecommendations()">Получить рекомендации</button><select
+                                id="target-user-select"></select></div>
+                        <div class="recommendation-grid" id="users-container"></div>
+                        <div class="result" id="recommendation-result" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Раздел теста -->
+            <div class="section" id="test">
+                <div class="test-progress">
+                    <div class="test-progress-bar" id="progressBar" style="width: 0%"></div>
+                </div>
+                <div id="testContainer">
+                    <p>Тест загружается...</p>
+                </div>
+            </div>
+
+            <!-- После секции теста вставляю раздел дополнительных материалов -->
+            <div class="section" id="materials">
+                <div class="container">
+                    <div class="explanation">
+                        <h2>📚 Дополнительный материал: Евклидово расстояние VS Косинусная близость</h2>
+                        <div class="tab-container">
+                            <div class="tabs">
+                                <button class="tab active" onclick="switchTab('euclidean')">Евклидово
+                                    расстояние</button>
+                                <button class="tab" onclick="switchTab('cosine')">Косинусная близость</button>
+                                <button class="tab" onclick="switchTab('comparison')">Сравнение</button>
+                            </div>
+                            <div class="tab-content active" id="euclidean">
+                                <h3>📏 Евклидово расстояние</h3>
+                                <p><strong>Простое объяснение:</strong> Представьте, что вы измеряете расстояние между
+                                    двумя
+                                    точками на карте линейкой. Чем меньше расстояние, тем больше похожи объекты.</p>
+                                <div class="math-formula">d = √[(x₂-x₁)² + (y₂-y₁)²]</div>
+                                <p><strong>Пример из жизни:</strong></p>
+                                <ul>
+                                    <li>Анна: Комедии = 4, Драмы = 2</li>
+                                    <li>Борис: Комедии = 5, Драмы = 1</li>
+                                    <li>Расстояние = √[(5-4)² + (1-2)²] = √[1 + 1] = 1.41</li>
+                                </ul>
+                                <p><strong>Когда использовать:</strong> Когда важны абсолютные значения и масштаб.</p>
+                            </div>
+                            <div class="tab-content" id="cosine">
+                                <h3>📊 Косинусная близость</h3>
+                                <p><strong>Простое объяснение:</strong> Представьте два вектора как стрелки на компасе.
+                                    Косинусная близость измеряет угол между ними, не обращая внимания на их длину.</p>
+                                <div class="math-formula">similarity = (A·B) / (|A|×|B|)</div>
+                                <p><strong>Пример из жизни:</strong></p>
+                                <ul>
+                                    <li>Строгий критик: [2, 4, 1] - ставит низкие оценки</li>
+                                    <li>Мягкий критик: [4, 8, 2] - в 2 раза выше оценки</li>
+                                    <li>Косинусная близость = 1.0 (идентичные предпочтения!)</li>
+                                    <li>Евклидово расстояние = большое (кажутся разными)</li>
+                                </ul>
+                                <p><strong>Когда использовать:</strong> Когда важно направление предпочтений, а не
+                                    абсолютные
+                                    значения.</p>
+                            </div>
+                            <div class="tab-content" id="comparison">
+                                <h3>⚖️ Сравнение методов</h3>
+                                <div class="distance-comparison">
+                                    <div class="distance-method">
+                                        <h4>📏 Евклидово расстояние</h4>
+                                        <p><strong>Плюсы:</strong></p>
+                                        <ul>
+                                            <li>Интуитивно понятно</li>
+                                            <li>Учитывает абсолютные различия</li>
+                                            <li>Хорошо для данных одного масштаба</li>
+                                        </ul>
+                                        <p><strong>Минусы:</strong></p>
+                                        <ul>
+                                            <li>Чувствительно к масштабу</li>
+                                            <li>Проблемы с разными шкалами оценок</li>
+                                        </ul>
+                                    </div>
+                                    <div class="distance-method">
+                                        <h4>📊 Косинусная близость</h4>
+                                        <p><strong>Плюсы:</strong></p>
+                                        <ul>
+                                            <li>Не зависит от масштаба</li>
+                                            <li>Фокус на паттернах предпочтений</li>
+                                            <li>Хорошо для текстов и рекомендаций</li>
+                                        </ul>
+                                        <p><strong>Минусы:</strong></p>
+                                        <ul>
+                                            <li>Игнорирует абсолютную величину</li>
+                                            <li>Сложнее для понимания</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="result">
+                                    <strong>💡 Рекомендация:</strong> Для рекомендательных систем часто лучше
+                                    использовать
+                                    косинусную близость, так как она устраняет проблему разных шкал оценивания!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize demos immediately
+        initializeFruitGrid();
+        initializeUserChart();
+        initializeRegressionChart();
+        // Автообновление прогноза при изменении параметров
+        ['weather', 'holiday', 'sports'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', predictBread);
+        });
+    </script>
+    <!-- Interactive practice and material scripts -->
+    <script>
+        // Упражнение 12.1
+        function calculateEuclideanDistance() {
+            const yogi = [5, 4, 3];
+            const pinki = [3, 2, 1];
+            const distance = Math.sqrt(
+                Math.pow(yogi[0] - pinki[0], 2) +
+                Math.pow(yogi[1] - pinki[1], 2) +
+                Math.pow(yogi[2] - pinki[2], 2)
+            );
+
+            const result = document.getElementById('distance-result');
+            result.style.display = 'block';
+            result.innerHTML = `
+                <h4>📏 Евклидово расстояние:</h4>
+                <p><strong>Результат:</strong> ${distance.toFixed(2)}</p>
+                <p><em>Большое расстояние показывает, что пользователи кажутся очень разными, хотя их предпочтения одинаковы!</em></p>
+                <div class="math-formula">
+                    <strong>Детали вычисления:</strong><br>
+                    d = √[(5-3)² + (4-2)² + (3-1)²] = √[4 + 4 + 4] = √12 = ${distance.toFixed(2)}
+                </div>
+                <div class="explanation">
+                    <h4>💡 Вывод:</h4>
+                    <p>Обычное евклидово расстояние покажет, что пользователи очень разные (большое расстояние), хотя их предпочтения идентичны! Это происходит потому, что Йоги в среднем ставит на 2 балла выше, чем Пинки.</p>
+                    <p><strong>Решение:</strong> В реальных системах используют нормализацию оценок или косинусную близость, которая учитывает только направление предпочтений, а не абсолютные значения.</p>
+                </div>
+            `;
+        }
+        // Упражнение 12.2
+        function updateWeights() {
+            const userWeight = document.getElementById('user-weight').value;
+            const authorityWeight = document.getElementById('authority-weight').value;
+            document.getElementById('user-weight-value').textContent = userWeight;
+            document.getElementById('authority-weight-value').textContent = authorityWeight;
+            drawAuthorityVisualization();
+        }
+        function drawAuthorityVisualization() {
+            const canvas = document.getElementById('authority-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const users = [
+                { name: 'Пользователь 1', x: 100, y: 150, weight: parseFloat(document.getElementById('user-weight').value), type: 'user' },
+                { name: 'Пользователь 2', x: 150, y: 200, weight: parseFloat(document.getElementById('user-weight').value), type: 'user' },
+                { name: 'Пользователь 3', x: 120, y: 100, weight: parseFloat(document.getElementById('user-weight').value), type: 'user' },
+                { name: 'Тарантино', x: 450, y: 120, weight: parseFloat(document.getElementById('authority-weight').value), type: 'authority' },
+                { name: 'Андерсон', x: 500, y: 180, weight: parseFloat(document.getElementById('authority-weight').value), type: 'authority' }
+            ];
+
+            // Рисуем линии к целевому пользователю
+            users.forEach(user => {
+                ctx.beginPath();
+                ctx.moveTo(300, 200);
+                ctx.lineTo(user.x, user.y);
+                ctx.strokeStyle = user.type === 'authority' ? 'rgba(229, 62, 62, 0.3)' : 'rgba(66, 153, 225, 0.3)';
+                ctx.lineWidth = user.weight;
+                ctx.stroke();
+            });
+
+            // Рисуем пользователей
+            users.forEach(user => {
+                ctx.beginPath();
+                ctx.arc(user.x, user.y, user.weight * 6 + 10, 0, 2 * Math.PI);
+                ctx.fillStyle = user.type === 'authority' ? '#e53e3e' : '#4299e1';
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Имя пользователя
+                ctx.fillStyle = 'black';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(user.name, user.x, user.y + user.weight * 6 + 25);
+
+                // Вес пользователя
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText(user.weight, user.x, user.y + 5);
+            });
+
+            // Целевой пользователь
+            ctx.beginPath();
+            ctx.arc(300, 200, 15, 0, 2 * Math.PI);
+            ctx.fillStyle = '#38a169';
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = 'black';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Целевой пользователь', 300, 240);
+        }
+        function simulateRecommendation() {
+            const userWeight = parseFloat(document.getElementById('user-weight').value);
+            const authorityWeight = parseFloat(document.getElementById('authority-weight').value);
+            const regularDistance = 2.5;
+            const authorityDistance = 3.0;
+            const weightedRegularDistance = regularDistance / userWeight;
+            const weightedAuthorityDistance = authorityDistance / authorityWeight;
+
+            const result = document.getElementById('authority-result');
+            result.style.display = 'block';
+            result.innerHTML = `
+                <h4>📊 Влияние весов на рекомендации:</h4>
+                <p><strong>👥 Обычные пользователи:</strong> ${weightedRegularDistance.toFixed(2)}</p>
+                <p><strong>🎖️ Авторитеты:</strong> ${weightedAuthorityDistance.toFixed(2)}</p>
+                <p><strong>Результат:</strong> ${weightedAuthorityDistance < weightedRegularDistance ?
+                    '<span style="color: #e53e3e;">Авторитеты ближе</span>' :
+                    '<span style="color: #4299e1;">Обычные пользователи ближе</span>'}</p>
+                
+            `;
+        }
+        // Упражнение 12.3
+        function updateK() {
+            const k = document.getElementById('k-value').value;
+            document.getElementById('k-display').textContent = k;
+            document.getElementById('current-k').textContent = k;
+            drawKVisualization();
+        }
+
+        function drawKVisualization() {
+            const canvas = document.getElementById('k-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Рисуем оси
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, 350);
+            ctx.lineTo(650, 350);
+            ctx.moveTo(50, 50);
+            ctx.lineTo(50, 350);
+            ctx.stroke();
+
+            // Подписи осей
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('Предпочтения по жанрам', 300, 380);
+            ctx.save();
+            ctx.translate(30, 200);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Активность просмотров', 0, 0);
+            ctx.restore();
+
+            // Пользователи (оригинальные + новые)
+            const users = [
+                // Оригинальные пользователи
+                { x: 100, y: 150, name: 'Приянка', color: '#ff6b6b', group: 1 },
+                { x: 150, y: 200, name: 'Джастин', color: '#4ecdc4', group: 1 },
+                { x: 120, y: 100, name: 'Джей-Си', color: '#45b7d1', group: 1 },
+                { x: 200, y: 120, name: 'Джозеф', color: '#96ceb4', group: 1 },
+                { x: 180, y: 250, name: 'Ланс', color: '#feca57', group: 1 },
+                { x: 250, y: 180, name: 'Крис', color: '#ff9ff3', group: 1 },
+                { x: 300, y: 300, name: 'Анна', color: '#54a0ff', group: 1 },
+
+                // Новые пользователи (правее)
+                { x: 350, y: 120, name: 'Марта', color: '#ff6b6b', group: 2 },
+                { x: 400, y: 180, name: 'Элла', color: '#4ecdc4', group: 2 },
+                { x: 380, y: 90, name: 'Алекс', color: '#45b7d1', group: 2 },
+                { x: 450, y: 150, name: 'Натали', color: '#96ceb4', group: 2 },
+                { x: 420, y: 220, name: 'Алина', color: '#feca57', group: 2 },
+                { x: 500, y: 200, name: 'Клер', color: '#ff9ff3', group: 2 },
+                { x: 480, y: 280, name: 'Софи', color: '#54a0ff', group: 2 },
+                { x: 550, y: 180, name: 'Лорен', color: '#ff6b6b', group: 2 },
+                { x: 520, y: 250, name: 'Линдси', color: '#4ecdc4', group: 2 }
+            ];
+
+            // Группируем пользователей по близости (4 группы)
+            const groups = [
+                { color: '#ff6b6b', users: [0, 1, 2, 3] }, // Красная группа
+                { color: '#4ecdc4', users: [4, 5, 6, 7] }, // Зеленая группа
+                { color: '#45b7d1', users: [8, 9, 10, 11] }, // Синяя группа
+                { color: '#feca57', users: [12, 13, 14, 15] } // Желтая группа
+            ];
+
+            // Рисуем пользователей с групповыми цветами
+            users.forEach((user, index) => {
+                // Определяем группу пользователя
+                let groupColor = user.color;
+                for (let group of groups) {
+                    if (group.users.includes(index)) {
+                        groupColor = group.color;
+                        break;
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(user.x, user.y, 8, 0, 2 * Math.PI);
+                ctx.fillStyle = groupColor;
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#333';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(user.name, user.x, user.y - 15);
+            });
+
+            // Добавляем обработчик кликов
+            canvas.onclick = function (event) {
+                const rect = canvas.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                classifyNetflixUser(x, y, users);
+            };
+        }
+
+        function classifyNetflixUser(x, y, users) {
+            const k = parseInt(document.getElementById('k-value').value);
+
+            // Добавляем нового пользователя на график
+            const canvas = document.getElementById('k-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Рисуем нового пользователя (зеленый круг)
+            ctx.beginPath();
+            ctx.arc(x, y, 12, 0, 2 * Math.PI);
+            ctx.fillStyle = '#38a169';
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Подпись нового пользователя
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Новый пользователь', x, y + 25);
+
+            // Рисуем линии к ближайшим соседям
+            const distances = users.map(user => ({
+                ...user,
+                distance: Math.sqrt(Math.pow(x - user.x, 2) + Math.pow(y - user.y, 2))
+            })).sort((a, b) => a.distance - b.distance);
+
+            const nearestK = distances.slice(0, k);
+
+            // Рисуем линии к k ближайшим соседям
+            nearestK.forEach(user => {
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(user.x, user.y);
+                ctx.strokeStyle = 'rgba(56, 161, 105, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+
+            // Определяем группы ближайших соседей
+            const groups = [
+                { color: '#ff6b6b', name: 'Боевики', count: 0 },
+                { color: '#4ecdc4', name: 'Комедии', count: 0 },
+                { color: '#45b7d1', name: 'Драмы', count: 0 },
+                { color: '#feca57', name: 'Смешанные', count: 0 }
+            ];
+
+            // Подсчитываем голоса по группам
+            nearestK.forEach(user => {
+                for (let group of groups) {
+                    if (user.color === group.color) {
+                        group.count++;
+                        break;
+                    }
+                }
+            });
+
+            // Определяем победившую группу
+            const winner = groups.reduce((prev, current) =>
+                (prev.count > current.count) ? prev : current
+            );
+
+            // Вычисляем уверенность
+            const confidence = (winner.count / k * 100).toFixed(1);
+
+            const result = document.getElementById('k-result');
+            result.style.display = 'block';
+            result.innerHTML = `
+                <h4>🎯 Результат классификации (k=${k}):</h4>
+                <p><strong>Новый пользователь:</strong> (${Math.round(x)}, ${Math.round(y)})</p>
+                <p><strong>Рекомендация:</strong> ${winner.name}</p>
+                <p><strong>Уверенность:</strong> ${confidence}%</p>
+                <p><strong>Голоса (k=${k}):</strong> ${groups.map(g => `${g.name}: ${g.count}`).join(', ')}</p>
+                ${k > 20 ? '<p style="color: #e53e3e;"><strong>⚠️ k слишком велик:</strong> Рекомендации становятся слишком общими</p>' : ''}
+                ${k < 3 ? '<p style="color: #e53e3e;"><strong>⚠️ k слишком мал:</strong> Результат может быть неустойчивым</p>' : ''}
+                <p><strong>${k} ближайших соседей:</strong></p>
+                <ul>
+                    ${nearestK.map((user, index) =>
+                `<li>${index + 1}. ${user.name} (расстояние: ${user.distance.toFixed(2)})</li>`
+            ).join('')}
+                </ul>
+            `;
+        }
+
+        // Упражнение 4: Классификация фруктов
+        let currentMode = 'orange';
+        let fruits = [];
+
+        function setMode(mode) {
+            currentMode = mode;
+            const canvas = document.getElementById('fruit-canvas');
+            if (canvas) {
+                canvas.style.cursor = mode === 'classify' ? 'crosshair' : 'pointer';
+            }
+        }
+
+        function clearFruits() {
+            fruits = [];
+            drawFruits();
+            const result = document.getElementById('fruit-result');
+            if (result) result.style.display = 'none';
+        }
+
+        function drawFruitAxes() {
+            const canvas = document.getElementById('fruit-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            // Оси
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, 350);
+            ctx.lineTo(550, 350);
+            ctx.moveTo(50, 50);
+            ctx.lineTo(50, 350);
+            ctx.stroke();
+
+            // Подписи
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('Размер', 250, 380);
+            ctx.save();
+            ctx.translate(30, 200);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Сладость', 0, 0);
+            ctx.restore();
+        }
+
+        function addFruit(x, y, type) {
+            fruits.push({ x, y, type });
+            drawFruits();
+        }
+
+        function drawFruits() {
+            const canvas = document.getElementById('fruit-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            // Очищаем и рисуем оси
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFruitAxes();
+
+            // Рисуем фрукты
+            fruits.forEach(fruit => {
+                ctx.beginPath();
+                ctx.arc(fruit.x, fruit.y, 15, 0, 2 * Math.PI);
+
+                if (fruit.type === 'orange') {
+                    ctx.fillStyle = '#ff9500';
+                } else if (fruit.type === 'grapefruit') {
+                    ctx.fillStyle = '#e53e3e';
+                } else if (fruit.type === 'mystery') {
+                    ctx.fillStyle = '#ffd93d';
+                }
+
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = 'white';
+                ctx.font = '20px Arial';
+                ctx.textAlign = 'center';
+
+                if (fruit.type === 'orange') {
+                    ctx.fillText('🍊', fruit.x, fruit.y + 7);
+                } else if (fruit.type === 'grapefruit') {
+                    ctx.fillText('🍋', fruit.x, fruit.y + 7);
+                } else if (fruit.type === 'mystery') {
+                    ctx.fillText('❓', fruit.x, fruit.y + 7);
+                }
+            });
+        }
+
+        function classifyFruit(x, y) {
+            if (fruits.length === 0) {
+                alert('Сначала добавьте фрукты!');
+                return;
+            }
+
+            // Добавляем новый фрукт для классификации (желтый)
+            const newFruit = { x, y, type: 'mystery' };
+            fruits.push(newFruit);
+            drawFruits();
+
+            const distances = fruits.slice(0, -1).map(fruit => ({
+                ...fruit,
+                distance: Math.sqrt(Math.pow(x - fruit.x, 2) + Math.pow(y - fruit.y, 2))
+            })).sort((a, b) => a.distance - b.distance);
+
+            const k = Math.min(3, distances.length);
+            const nearestK = distances.slice(0, k);
+
+            const orangeCount = nearestK.filter(f => f.type === 'orange').length;
+            const grapefruitCount = nearestK.filter(f => f.type === 'grapefruit').length;
+
+            const result = document.getElementById('fruit-result');
+            result.style.display = 'block';
+            result.innerHTML = `
+                <h4>🔍 Результат классификации:</h4>
+                <p><strong>Новый фрукт:</strong> (${Math.round(x)}, ${Math.round(y)})</p>
+                <p><strong>${k} ближайших соседей:</strong></p>
+                <ul>
+                    ${nearestK.map((fruit, index) =>
+                `<li>${index + 1}. ${fruit.type === 'orange' ? '🍊 Апельсин' : '🍋 Грейпфрут'} (расстояние: ${fruit.distance.toFixed(2)})</li>`
+            ).join('')}
+                </ul>
+                <p><strong>Классификация:</strong> ${orangeCount > grapefruitCount ? '🍊 АПЕЛЬСИН' : '🍋 ГРЕЙПФРУТ'}</p>
+            `;
+        }
+
+        // Упражнение 5: Рекомендательная система
+        let users = [];
+
+        function addUser() {
+            const name = document.getElementById('user-name').value.trim();
+            if (!name) {
+                alert('Введите имя пользователя!');
+                return;
+            }
+
+            const newUser = {
+                name: name,
+                ratings: [3, 3, 3, 3, 3] // Комедия, Драма, Боевик, Ужасы, Мелодрама
+            };
+
+            users.push(newUser);
+            updateUserSelect();
+            displayUsers();
+            document.getElementById('user-name').value = '';
+        }
+
+        function updateUserSelect() {
+            const select = document.getElementById('target-user-select');
+            select.innerHTML = '<option value="">Выберите пользователя</option>';
+            users.forEach((user, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = user.name;
+                select.appendChild(option);
+            });
+        }
+
+        function displayUsers() {
+            const container = document.getElementById('users-container');
+            container.innerHTML = '';
+
+            users.forEach((user, userIndex) => {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'user-card';
+                userDiv.style.cssText = `
+                    background: white;
+                    border: 2px solid #ddd;
+                    border-radius: 10px;
+                    padding: 15px;
+                    margin: 10px;
+                    display: inline-block;
+                    min-width: 200px;
+                `;
+
+                userDiv.innerHTML = `
+                    <h4>${user.name}</h4>
+                    <div>Комедия: <input type="range" min="1" max="5" value="${user.ratings[0]}" 
+                         onchange="updateRating(${userIndex}, 0, this.value)"><span>${user.ratings[0]}</span></div>
+                    <div>Драма: <input type="range" min="1" max="5" value="${user.ratings[1]}" 
+                         onchange="updateRating(${userIndex}, 1, this.value)"><span>${user.ratings[1]}</span></div>
+                    <div>Боевик: <input type="range" min="1" max="5" value="${user.ratings[2]}" 
+                         onchange="updateRating(${userIndex}, 2, this.value)"><span>${user.ratings[2]}</span></div>
+                    <div>Ужасы: <input type="range" min="1" max="5" value="${user.ratings[3]}" 
+                         onchange="updateRating(${userIndex}, 3, this.value)"><span>${user.ratings[3]}</span></div>
+                    <div>Мелодрама: <input type="range" min="1" max="5" value="${user.ratings[4]}" 
+                         onchange="updateRating(${userIndex}, 4, this.value)"><span>${user.ratings[4]}</span></div>
+                    <button onclick="removeUser(${userIndex})" style="margin-top: 10px;">Удалить</button>
+                `;
+
+                container.appendChild(userDiv);
+            });
+        }
+
+        function removeUser(index) {
+            users.splice(index, 1);
+            updateUserSelect();
+            displayUsers();
+        }
+
+        function updateRating(userIndex, genreIndex, value) {
+            users[userIndex].ratings[genreIndex] = parseInt(value);
+            // Обновляем отображение
+            displayUsers();
+        }
+
+        function getRecommendations() {
+            const targetIndex = document.getElementById('target-user-select').value;
+            if (targetIndex === '') {
+                alert('Выберите пользователя для рекомендаций!');
+                return;
+            }
+
+            const targetUser = users[parseInt(targetIndex)];
+
+            const distances = users.filter((user, index) => index !== parseInt(targetIndex)).map(user => {
+                let sum = 0;
+                for (let i = 0; i < user.ratings.length; i++) {
+                    sum += Math.pow(user.ratings[i] - targetUser.ratings[i], 2);
+                }
+                return {
+                    ...user,
+                    distance: Math.sqrt(sum)
+                };
+            }).sort((a, b) => a.distance - b.distance);
+
+            const nearest3 = distances.slice(0, 3);
+
+            const result = document.getElementById('recommendation-result');
+            result.style.display = 'block';
+            result.innerHTML = `
+                <h4>🎬 Рекомендации для ${targetUser.name}:</h4>
+                <p><strong>3 ближайших соседа:</strong></p>
+                <ul>
+                    ${nearest3.map((user, index) =>
+                `<li>${index + 1}. ${user.name} (расстояние: ${user.distance.toFixed(2)})</li>`
+            ).join('')}
+                </ul>
+                <p><strong>Рекомендация:</strong> Показать ${targetUser.name} фильмы, которые нравятся ${nearest3[0].name}!</p>
+            `;
+        }
+        // Обработчики и инициализация
+        document.addEventListener('DOMContentLoaded', function () {
+            updateK();
+            drawAuthorityVisualization();
+            setMode('orange');
+            initializeFruitGrid();
+            initializeUserChart();
+            predictBread();
+
+            // Добавляем обработчики для canvas в упражнении 4
+            const fruitCanvas = document.getElementById('fruit-canvas');
+            if (fruitCanvas) {
+                fruitCanvas.addEventListener('click', function (event) {
+                    const rect = fruitCanvas.getBoundingClientRect();
+                    const x = event.clientX - rect.left;
+                    const y = event.clientY - rect.top;
+
+                    if (currentMode === 'classify') {
+                        classifyFruit(x, y);
+                    } else {
+                        addFruit(x, y, currentMode);
+                    }
+                });
+
+                // Инициализируем оси
+                drawFruitAxes();
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
